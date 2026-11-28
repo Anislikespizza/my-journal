@@ -1,0 +1,215 @@
+:root {
+  --bg-cream: #f8f4ea;
+  --paper-white: #fffdf9;
+  --warm-brown: #5c4d42;
+  --soft-tan: #f0ddb8;
+  --pastel-pink: #f4d9d0;
+  --pastel-sage: #dce2d5;
+  --pastel-yellow: #f7e9b7;
+  --pixel-dot: #d5cbb8;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--bg-cream);
+  color: var(--warm-brown);
+  font-family: 'Patrick Hand', cursive;
+  min-height: 100vh;
+}
+
+.view { display: none; padding: 20px; }
+.view.active { display: block; }
+
+/* Header & Buttons */
+.vintage-header {
+  text-align: center;
+  padding: 40px 20px;
+  background-color: var(--paper-white);
+  border: 2px dashed var(--soft-tan);
+  border-radius: 16px;
+  max-width: 800px;
+  margin: 0 auto 30px;
+}
+
+.vintage-header h1 {
+  font-family: 'Lora', serif;
+  font-size: 2.4rem;
+  margin-bottom: 8px;
+}
+
+.cute-btn {
+  background-color: var(--soft-tan);
+  border: 2px solid #d1c3aa;
+  color: var(--warm-brown);
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-family: 'Patrick Hand', cursive;
+  font-size: 1.1rem;
+  cursor: pointer;
+  transition: transform 0.15s ease, background-color 0.15s;
+}
+
+.cute-btn:hover { transform: translateY(-2px); background-color: #dfd2ba; }
+.cute-btn.primary { background-color: var(--pastel-pink); border-color: #e2bfb3; font-weight: bold; }
+.cute-btn.active-tool { background-color: var(--pastel-sage); border-color: #b8c4ac; }
+
+/* Home Page Grid */
+.journal-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 20px;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.journal-card {
+  background: var(--paper-white);
+  border: 2px solid var(--soft-tan);
+  border-radius: 12px;
+  padding: 20px;
+  cursor: pointer;
+  box-shadow: 4px 4px 0px var(--soft-tan);
+  transition: transform 0.2s;
+}
+
+.journal-card:hover { transform: translateY(-4px); }
+.journal-card h3 { font-family: 'Lora', serif; margin-bottom: 6px; }
+.journal-card small { color: #8c7a6b; }
+
+/* Top Toolbar */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+  background: var(--paper-white);
+  padding: 12px 20px;
+  border-radius: 16px;
+  border: 2px solid var(--soft-tan);
+  margin-bottom: 20px;
+}
+
+.tool-group {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 0 10px;
+  border-right: 1px dashed var(--soft-tan);
+}
+
+.tool-group button, .tool-group select {
+  background: var(--bg-cream);
+  border: 1px solid var(--soft-tan);
+  padding: 6px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: inherit;
+  color: var(--warm-brown);
+}
+
+.highlight-btn { background-color: var(--pastel-yellow) !important; }
+
+/* Workspace Layout */
+.workspace {
+  display: flex;
+  gap: 20px;
+  max-width: 1100px;
+  margin: 0 auto;
+  align-items: flex-start;
+}
+
+/* Sticker Sidebar */
+.sticker-sidebar {
+  width: 200px;
+  background: var(--paper-white);
+  border: 2px solid var(--soft-tan);
+  border-radius: 16px;
+  padding: 16px;
+  text-align: center;
+}
+
+.sticker-tray {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin: 15px 0;
+}
+
+.sticker-item {
+  font-size: 2rem;
+  cursor: pointer;
+  padding: 6px;
+  background: var(--bg-cream);
+  border-radius: 10px;
+  transition: transform 0.15s;
+}
+
+.sticker-item:hover { transform: scale(1.15); }
+.upload-label { display: inline-block; margin-top: 10px; font-size: 0.95rem; }
+
+/* Pixel Paper Canvas */
+.page-wrapper {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+}
+
+.journal-paper {
+  position: relative;
+  width: 100%;
+  max-width: 750px;
+  min-height: 850px;
+  background-color: var(--paper-white);
+  /* Pixel-dot grid pattern */
+  background-image: radial-gradient(var(--pixel-dot) 1.5px, transparent 1.5px);
+  background-size: 20px 20px;
+  border: 2px solid var(--soft-tan);
+  border-radius: 8px;
+  box-shadow: 8px 8px 0px var(--soft-tan);
+  padding: 40px;
+  overflow: hidden;
+}
+
+#entry-title {
+  width: 100%;
+  border: none;
+  border-bottom: 2px dashed var(--soft-tan);
+  background: transparent;
+  font-family: 'Lora', serif;
+  font-size: 2rem;
+  color: var(--warm-brown);
+  padding-bottom: 8px;
+  margin-bottom: 20px;
+  outline: none;
+}
+
+#editor-content {
+  min-height: 700px;
+  font-size: 1.35rem;
+  line-height: 1.6;
+  outline: none;
+  position: relative;
+  z-index: 1;
+}
+
+/* Draggable Stickers */
+.placed-sticker {
+  position: absolute;
+  font-size: 2rem;
+  cursor: grab;
+  user-select: none;
+  z-index: 3;
+}
+
+.placed-sticker img {
+  max-width: 150px;
+  border-radius: 8px;
+  border: 4px solid white;
+  box-shadow: 2px 4px 8px rgba(0,0,0,0.1);
+}

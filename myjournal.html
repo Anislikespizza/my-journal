@@ -1,70 +1,100 @@
-myjournal.html
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>My Cozy Journal 🌻</title>
-
-<link rel="stylesheet" href="style.css">
-
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&family=Special+Elite&display=swap" rel="stylesheet">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Journal</title>
+  <!-- Cute Vintage & Handwritten Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Lora:ital,wght@0,400;0,600;1,400&family=Patrick+Hand&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<!-- HOME SCREEN -->
+  <!-- HOME VIEW -->
+  <div id="home-view" class="view active">
+    <header class="vintage-header">
+      <h1>My Journal</h1>
+      <p>"We must trive with life and heart that that, day by day, our deeds may be better."</p>
+      <button id="new-journal-btn" class="cute-btn primary">+ New page</button>
+    </header>
+    
+    <main class="journal-grid" id="journal-list">
+      <!-- Saved journal cards appear here automatically -->
+    </main>
+  </div>
 
-<div id="homePage" class="home-page">
-
-    <h1>🌻 My Cozy Journal 🌻</h1>
-
-    <button id="newJournalBtn">
-        + New Journal
-    </button>
-
-    <div id="journalList"></div>
-
-</div>
-
-
-<!-- EDITOR SCREEN -->
-
-<div id="editorPage" class="hidden">
-
+  <!-- EDITOR VIEW -->
+  <div id="editor-view" class="view">
+    <!-- Top Customization Toolbar -->
     <div class="toolbar">
+      <button id="back-btn" class="cute-btn">← Home</button>
+      
+      <div class="tool-group">
+        <button onclick="formatText('bold')" title="Bold"><b>B</b></button>
+        <button onclick="formatText('italic')" title="Italic"><i>I</i></button>
+        <button onclick="formatText('underline')" title="Underline"><u>U</u></button>
+        <button onclick="highlightText()" class="highlight-btn" title="Pastel Highlight">🖍️ Highlight</button>
+        <button id="export-btn" class="cute-btn">☁️ Export Backup</button>
+<label class="cute-btn">
+  📥 Import Backup
+  <input type="file" id="import-file" accept=".json,application/json" hidden>
+</label>
+      </div>
 
-        <button onclick="formatText('bold')">B</button>
-
-        <button onclick="formatText('italic')">I</button>
-
-        <button onclick="formatText('underline')">U</button>
-
-        <button onclick="highlightText()">🖍</button>
-
-        <select onchange="changeFont(this.value)">
-            <option value="Caveat">Handwriting</option>
-            <option value="Georgia">Georgia</option>
-            <option value="Courier New">Typewriter</option>
+      <div class="tool-group">
+        <select id="font-select" onchange="changeFont(this.value)">
+          <option value="'Patrick Hand', cursive">Handwritten (Neat)</option>
+          <option value="'Caveat', cursive">Script (Cursive)</option>
+          <option value="'Lora', serif">Vintage Typewriter</option>
         </select>
-
-        <select onchange="changeSize(this.value)">
-            <option value="3">Small</option>
-            <option value="5">Medium</option>
-            <option value="7">Large</option>
+        
+        <select id="size-select" onchange="changeSize(this.value)">
+          <option value="3">Small</option>
+          <option value="4" selected>Medium</option>
+          <option value="5">Large</option>
+          <option value="6">Title</option>
         </select>
-
-        <button onclick="saveJournal()">💾 Save</button>
-
-        <button onclick="goHome()">🏠 Home</button>
-
+      </div>
+      <button id="save-btn" class="cute-btn primary">💾 Save Page</button>
     </div>
 
     <div class="workspace">
+      <!-- Left Sidebar: Stickers -->
+      <aside class="sticker-sidebar">
+        <h3>Stickers</h3>
+        <p class="hint">Click to add, drag to move!</p>
+        <div class="sticker-tray">
+          <span class="sticker-item" onclick="addSticker('🌸')">🌸</span>
+          <span class="sticker-item" onclick="addSticker('🧸')">🧸</span>
+          <span class="sticker-item" onclick="addSticker('🍵')">🍵</span>
+          <span class="sticker-item" onclick="addSticker('✨')">✨</span>
+          <span class="sticker-item" onclick="addSticker('🌿')">🌿</span>
+          <span class="sticker-item" onclick="addSticker('🍓')">🍓</span>
+          <span class="sticker-item" onclick="addSticker('💌')">💌</span>
+          <span class="sticker-item" onclick="addSticker('☁️')">☁️</span>
+          <span class="sticker-item" onclick="addSticker('🍄')">🍄</span>
+          <span class="sticker-item" onclick="addSticker('🎀')">🎀</span>
+        </div>
+        <hr>
+        <label class="cute-btn upload-label">
+          📷 Paste/Upload Image
+          <input type="file" id="image-upload" accept="image/*" hidden>
+        </label>
+      </aside>
 
-        <div class="sticker-panel">
+      <!-- Center: The Vintage Pixel Paper Page -->
+      <div class="page-wrapper">
+        <div class="journal-paper" id="journal-paper">
+          <input type="text" id="entry-title" placeholder="Title" />
+          <div id="editor-content" contenteditable="true">
+            Start writing your thoughts here...
+        </div>
+      </div>
+    </div>
+  </div>
 
-            <h3>Stickers</h3>
-
-            <div class="sticker" draggable="true">🌸</div>
-            <div class="sticker" draggable="true">⭐</div>
+  <script src="script.js"></script>
+</body>
+<button id="save-btn" class="cute-btn primary">💾 Save Page</button>
+<button id="delete-btn" class="cute-btn danger">🗑️ Delete</button>
+</html>

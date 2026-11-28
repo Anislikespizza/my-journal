@@ -1,0 +1,70 @@
+myjournal.html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>My Cozy Journal 🌻</title>
+
+<link rel="stylesheet" href="style.css">
+
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&family=Special+Elite&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<!-- HOME SCREEN -->
+
+<div id="homePage" class="home-page">
+
+    <h1>🌻 My Cozy Journal 🌻</h1>
+
+    <button id="newJournalBtn">
+        + New Journal
+    </button>
+
+    <div id="journalList"></div>
+
+</div>
+
+
+<!-- EDITOR SCREEN -->
+
+<div id="editorPage" class="hidden">
+
+    <div class="toolbar">
+
+        <button onclick="formatText('bold')">B</button>
+
+        <button onclick="formatText('italic')">I</button>
+
+        <button onclick="formatText('underline')">U</button>
+
+        <button onclick="highlightText()">🖍</button>
+
+        <select onchange="changeFont(this.value)">
+            <option value="Caveat">Handwriting</option>
+            <option value="Georgia">Georgia</option>
+            <option value="Courier New">Typewriter</option>
+        </select>
+
+        <select onchange="changeSize(this.value)">
+            <option value="3">Small</option>
+            <option value="5">Medium</option>
+            <option value="7">Large</option>
+        </select>
+
+        <button onclick="saveJournal()">💾 Save</button>
+
+        <button onclick="goHome()">🏠 Home</button>
+
+    </div>
+
+    <div class="workspace">
+
+        <div class="sticker-panel">
+
+            <h3>Stickers</h3>
+
+            <div class="sticker" draggable="true">🌸</div>
+            <div class="sticker" draggable="true">⭐</div>

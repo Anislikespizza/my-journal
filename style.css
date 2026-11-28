@@ -201,7 +201,7 @@ body {
 /* Draggable Stickers */
 .placed-sticker {
   position: absolute;
-  font-size: 2rem;
+  font-size: 3rem;
   cursor: grab;
   user-select: none;
   z-index: 3;
@@ -212,4 +212,51 @@ body {
   border-radius: 8px;
   border: 4px solid white;
   box-shadow: 2px 4px 8px rgba(0,0,0,0.1);
+}
+
+.placed-sticker {
+  touch-action: none;
+}
+
+@media (max-width: 768px) {
+  html, body {
+    overflow-x: hidden;
+    width: 100%;
+    padding: 10px;
+    box-sizing: border-box;
+  }
+
+  .journal-page,
+  .journal-container,
+  .editor-area {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    padding: 16px 12px;
+    box-sizing: border-box;
+  }
+
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .cute-btn,
+  button {
+    min-height: 40px;
+    font-size: 0.9rem;
+  }
+
+  input,
+  textarea,
+  [contenteditable="true"] {
+    font-size: 16px; /* Prevents Android Chrome from auto-zooming on focus */
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .journal-grid {
+    grid-template-columns: 1fr;
+  }
 }

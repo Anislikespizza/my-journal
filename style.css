@@ -20,6 +20,7 @@ body {
   color: var(--warm-brown);
   font-family: 'Patrick Hand', cursive;
   min-height: 100vh;
+  overflow-x: hidden;
 }
 
 .view { display: none; padding: 20px; }
@@ -58,6 +59,16 @@ body {
 .cute-btn.primary { background-color: var(--pastel-pink); border-color: #e2bfb3; font-weight: bold; }
 .cute-btn.active-tool { background-color: var(--pastel-sage); border-color: #b8c4ac; }
 
+.cute-btn.danger {
+  background-color: #f6d5d5;
+  color: #7a2e2e;
+  border-color: #e3b2b2;
+}
+
+.cute-btn.danger:hover {
+  background-color: #efc2c2;
+}
+
 /* Home Page Grid */
 .journal-grid {
   display: grid;
@@ -85,22 +96,30 @@ body {
 .toolbar {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 10px;
   align-items: center;
   justify-content: center;
   background: var(--paper-white);
-  padding: 12px 20px;
+  padding: 12px 16px;
   border-radius: 16px;
   border: 2px solid var(--soft-tan);
   margin-bottom: 20px;
+  max-width: 1250px;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 .tool-group {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
   align-items: center;
   padding: 0 10px;
   border-right: 1px dashed var(--soft-tan);
+}
+
+.tool-group:last-of-type {
+  border-right: none;
 }
 
 .tool-group button, .tool-group select {
@@ -118,8 +137,8 @@ body {
 /* Workspace Layout */
 .workspace {
   display: flex;
-  gap: 20px;
-  max-width: 1100px;
+  gap: 16px;
+  max-width: 1260px;
   margin: 0 auto;
   align-items: flex-start;
 }
@@ -127,6 +146,7 @@ body {
 /* Sticker Sidebar */
 .sticker-sidebar {
   width: 200px;
+  flex-shrink: 0;
   background: var(--paper-white);
   border: 2px solid var(--soft-tan);
   border-radius: 16px;
@@ -156,6 +176,7 @@ body {
 /* Pixel Paper Canvas */
 .page-wrapper {
   flex: 1;
+  min-width: 0;
   display: flex;
   justify-content: center;
 }
@@ -163,16 +184,15 @@ body {
 .journal-paper {
   position: relative;
   width: 100%;
-  max-width: 750px;
+  max-width: 920px;
   min-height: 850px;
   background-color: var(--paper-white);
-  /* Pixel-dot grid pattern */
   background-image: radial-gradient(var(--pixel-dot) 1.5px, transparent 1.5px);
   background-size: 20px 20px;
   border: 2px solid var(--soft-tan);
   border-radius: 8px;
   box-shadow: 8px 8px 0px var(--soft-tan);
-  padding: 40px;
+  padding: 36px;
   overflow: hidden;
 }
 
@@ -198,28 +218,171 @@ body {
   z-index: 1;
 }
 
-
-/* Draggable Stickers */
+/* Draggable Stickers & Images */
 .placed-sticker {
   position: absolute;
   font-size: 3rem;
+  line-height: 1;
   cursor: grab;
   user-select: none;
+  touch-action: none;
   z-index: 3;
 }
 
-.placed-sticker img {
-  max-width: 150px;
-  border-radius: 8px;
-  border: 4px solid white;
-  box-shadow: 2px 4px 8px rgba(0,0,0,0.1);
-}
-.cute-btn.danger {
-  background-color: #f6d5d5;
-  color: #7a2e2e;
-  border-color: #e3b2b2;
+.placed-sticker:active {
+  cursor: grabbing;
 }
 
-.cute-btn.danger:hover {
-  background-color: #efc2c2;
+.placed-sticker.selected {
+  outline: 2px dashed #b89b78;
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+
+.placed-sticker img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+  border: 4px solid white;
+  box-shadow: 2px 4px 8px rgba(0, 0, 0, 0.1);
+  pointer-events: none;
+}
+
+.sticker-delete-btn {
+  display: none;
+  position: absolute;
+  top: -10px;
+  right: -10px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid #d4a5a5;
+  background: #f9dfdf;
+  color: #7a2e2e;
+  font-size: 12px;
+  font-weight: bold;
+  line-height: 1;
+  padding: 0;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  z-index: 25;
+}
+
+.placed-sticker.selected .sticker-delete-btn {
+  display: flex;
+}
+
+.sticker-controls {
+  position: absolute;
+  top: -38px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: none;
+  gap: 4px;
+  background: #fdf8f0;
+  border: 1px solid #d8c3a5;
+  border-radius: 999px;
+  padding: 3px 6px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+  z-index: 20;
+}
+
+.placed-sticker.image-sticker.selected .sticker-controls {
+  display: flex;
+}
+
+.sticker-controls button {
+  border: none;
+  background: #efe3d0;
+  color: #4a3b2c;
+  border-radius: 50%;
+  width: 28px;
+  height: 28px;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.sticker-controls button:active {
+  background: #dcc7a8;
+}
+
+/* Mobile Responsive Adjustments */
+@media (max-width: 768px) {
+  .view {
+    padding: 10px;
+  }
+
+  .vintage-header {
+    padding: 24px 14px;
+    margin-bottom: 18px;
+  }
+
+  .vintage-header h1 {
+    font-size: 1.9rem;
+  }
+
+  .toolbar {
+    padding: 10px;
+    gap: 8px;
+  }
+
+  .tool-group {
+    border-right: none;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .cute-btn {
+    padding: 7px 12px;
+    font-size: 0.95rem;
+  }
+
+  .workspace {
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .sticker-sidebar {
+    width: 100%;
+    padding: 12px;
+  }
+
+  .sticker-tray {
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    margin: 10px 0;
+  }
+
+  .sticker-item {
+    font-size: 1.6rem;
+    padding: 4px;
+  }
+
+  .journal-paper {
+    min-height: 540px;
+    padding: 20px 14px;
+    box-shadow: 4px 4px 0px var(--soft-tan);
+  }
+
+  #entry-title {
+    font-size: 1.5rem;
+    margin-bottom: 14px;
+  }
+
+  #editor-content {
+    min-height: 420px;
+    font-size: 16px;
+  }
+
+  .journal-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
 }

@@ -39,6 +39,7 @@ function renderHome() {
 document.getElementById('new-journal-btn').addEventListener('click', () => {
   currentJournalId = Date.now();
   entryTitle.value = '';
+  editorContent.innerHTML = '';
   clearStickers();
   switchView('editor');
 });
@@ -75,6 +76,95 @@ function changeSize(size) {
 }
 
 // --- STICKERS & IMAGE PASTING ---
+function selectSticker(el) {
+  document.querySelectorAll('.placed-sticker.selected').forEach((item) => {
+    if (item !== el) item.classList.remove('selected');
+  });
+  if (el) el.classList.add('selected');
+}
+
+function attachStickerDeleteButton(el) {
+  const existingBtn = el.querySelector('.sticker-delete-btn');
+  if (existingBtn) existingBtn.remove();
+
+  const delBtn = document.createElement('button');
+  delBtn.type = 'button';
+  delBtn.className = 'sticker-delete-btn';
+  delBtn.title = 'Remove sticker';
+  delBtn.textContent = '✕';
+
+  delBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    el.remove();
+  });
+
+  delBtn.addEventListener('mousedown', (e) => e.stopPropagation());
+  delBtn.addEventListener('touchstart', (e) => e.stopPropagation(), { passive: true });
+
+  el.appendChild(delBtn);
+}
+
+function attachImageControls(el) {
+  el.classList.add('image-sticker');
+
+  const existingControls = el.querySelector('.sticker-controls');
+  if (existingControls) existingControls.remove();
+
+  const controls = document.createElement('div');
+  controls.className = 'sticker-controls';
+
+  const shrinkBtn = document.createElement('button');
+  shrinkBtn.type = 'button';
+  shrinkBtn.title = 'Smaller';
+  shrinkBtn.textContent = '−';
+
+  const growBtn = document.createElement('button');
+  growBtn.type = 'button';
+  growBtn.title = 'Larger';
+  growBtn.textContent = '+';
+
+  const rotateBtn = document.createElement('button');
+  rotateBtn.type = 'button';
+  rotateBtn.title = 'Rotate';
+  rotateBtn.textContent = '↻';
+
+  const updateTransform = () => {
+    const currentWidth = parseFloat(el.dataset.width) || 150;
+    const currentAngle = parseFloat(el.dataset.angle) || 0;
+    el.style.width = `${currentWidth}px`;
+    el.style.transform = `rotate(${currentAngle}deg)`;
+  };
+
+  shrinkBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const w = parseFloat(el.dataset.width) || 150;
+    el.dataset.width = Math.max(60, w - 20);
+    updateTransform();
+  });
+
+  growBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const w = parseFloat(el.dataset.width) || 150;
+    const maxW = Math.max(120, paper.clientWidth - 20);
+    el.dataset.width = Math.min(maxW, w + 20);
+    updateTransform();
+  });
+
+  rotateBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const angle = parseFloat(el.dataset.angle) || 0;
+    el.dataset.angle = (angle + 15) % 360;
+    updateTransform();
+  });
+
+  controls.addEventListener('touchstart', (e) => e.stopPropagation(), { passive: true });
+  controls.addEventListener('mousedown', (e) => e.stopPropagation());
+
+  controls.append(shrinkBtn, growBtn, rotateBtn);
+  el.appendChild(controls);
+  updateTransform();
+}
+
 function addSticker(emoji) {
   const el = document.createElement('div');
   el.className = 'placed-sticker';
@@ -82,6 +172,7 @@ function addSticker(emoji) {
   el.style.left = '80px';
   el.style.top = '80px';
   makeDraggable(el);
+  selectSticker(el);
   paper.appendChild(el);
 }
 
@@ -112,24 +203,34 @@ window.addEventListener('paste', (e) => {
 
 function createImageSticker(src) {
   const el = document.createElement('div');
-  el.className = 'placed-sticker';
+  el.className = 'placed-sticker image-sticker';
+  el.dataset.width = '150';
+  el.dataset.angle = '0';
+
   const img = document.createElement('img');
   img.src = src;
   img.draggable = false;
   el.appendChild(img);
-  el.style.left = '100px';
+
+  el.style.left = '60px';
   el.style.top = '100px';
+
+  attachImageControls(el);
   makeDraggable(el);
+  selectSticker(el);
   paper.appendChild(el);
 }
 
 function makeDraggable(el) {
+  attachStickerDeleteButton(el);
+
   let startX = 0;
   let startY = 0;
   let origLeft = 0;
   let origTop = 0;
 
   const startDrag = (clientX, clientY) => {
+    selectSticker(el);
     startX = clientX;
     startY = clientY;
     origLeft = parseFloat(el.style.left) || el.offsetLeft || 0;
@@ -176,13 +277,19 @@ function makeDraggable(el) {
       startDrag(e.touches[0].clientX, e.touches[0].clientY);
     }
   }, { passive: false });
-
-  el.addEventListener('dblclick', () => el.remove());
 }
 
 function clearStickers() {
   document.querySelectorAll('.placed-sticker').forEach((s) => s.remove());
 }
+
+// Deselect sticker controls when tapping empty paper or text
+paper.addEventListener('mousedown', (e) => {
+  if (!e.target.closest('.placed-sticker')) selectSticker(null);
+});
+paper.addEventListener('touchstart', (e) => {
+  if (!e.target.closest('.placed-sticker')) selectSticker(null);
+}, { passive: true });
 
 // --- SAVING & LOADING ---
 document.getElementById('save-btn').addEventListener('click', () => {
@@ -221,11 +328,35 @@ function openJournal(id) {
   clearStickers();
   if (j.stickers) {
     paper.insertAdjacentHTML('beforeend', j.stickers);
-    document.querySelectorAll('.placed-sticker').forEach(makeDraggable);
+    document.querySelectorAll('.placed-sticker').forEach((el) => {
+      if (el.querySelector('img')) {
+        attachImageControls(el);
+      }
+      makeDraggable(el);
+    });
   }
 
   switchView('editor');
 }
+
+document.getElementById('delete-btn').addEventListener('click', () => {
+  if (!currentJournalId) {
+    switchView('home');
+    return;
+  }
+
+  const target = journals.find((j) => j.id === currentJournalId);
+  const label = target && target.title ? `"${target.title}"` : 'this journal page';
+  const confirmed = confirm(`Are you sure you want to delete ${label}? This cannot be undone.`);
+  if (!confirmed) return;
+
+  journals = journals.filter((j) => j.id !== currentJournalId);
+  localStorage.setItem('cozyJournals', JSON.stringify(journals));
+  currentJournalId = null;
+
+  renderHome();
+  switchView('home');
+});
 
 // Initialize Home
 renderHome();
@@ -290,22 +421,4 @@ document.getElementById('import-file').addEventListener('change', (e) => {
   };
   reader.readAsText(file);
   e.target.value = '';
-});
-document.getElementById('delete-btn').addEventListener('click', () => {
-  if (!currentJournalId) {
-    switchView('home');
-    return;
-  }
-
-  const target = journals.find((j) => j.id === currentJournalId);
-  const label = target && target.title ? `"${target.title}"` : 'this journal page';
-  const confirmed = confirm(`Are you sure you want to delete ${label}? This cannot be undone.`);
-  if (!confirmed) return;
-
-  journals = journals.filter((j) => j.id !== currentJournalId);
-  localStorage.setItem('cozyJournals', JSON.stringify(journals));
-  currentJournalId = null;
-
-  renderHome();
-  switchView('home');
 });

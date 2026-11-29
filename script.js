@@ -39,10 +39,9 @@ function renderHome() {
 document.getElementById('new-journal-btn').addEventListener('click', () => {
   currentJournalId = Date.now();
   entryTitle.value = '';
-  editorContent.innerHTML = '';
+  editorContent.innerHTML = 'Write your heart out...';
   clearStickers();
   switchView('editor');
-  clearCanvas();
 });
 
 document.getElementById('back-btn').addEventListener('click', () => {
@@ -53,9 +52,6 @@ document.getElementById('back-btn').addEventListener('click', () => {
 function switchView(viewName) {
   homeView.classList.toggle('active', viewName === 'home');
   editorView.classList.toggle('active', viewName === 'editor');
-  if (viewName === 'editor') {
-    resizeCanvas();
-  }
 }
 
 // --- TEXT FORMATTING ---
@@ -84,8 +80,8 @@ function addSticker(emoji) {
   const el = document.createElement('div');
   el.className = 'placed-sticker';
   el.textContent = emoji;
-  el.style.left = '150px';
-  el.style.top = '150px';
+  el.style.left = '80px';
+  el.style.top = '80px';
   makeDraggable(el);
   paper.appendChild(el);
 }
@@ -122,8 +118,8 @@ function createImageSticker(src) {
   img.src = src;
   img.draggable = false;
   el.appendChild(img);
-  el.style.left = '180px';
-  el.style.top = '180px';
+  el.style.left = '100px';
+  el.style.top = '100px';
   makeDraggable(el);
   paper.appendChild(el);
 }
@@ -152,6 +148,7 @@ function makeDraggable(el) {
     const onMouseMove = (e) => moveDrag(e.clientX, e.clientY);
     const onTouchMove = (e) => {
       if (e.touches.length > 0) {
+        e.preventDefault();
         moveDrag(e.touches[0].clientX, e.touches[0].clientY);
       }
     };
@@ -188,68 +185,6 @@ function clearStickers() {
   document.querySelectorAll('.placed-sticker').forEach((s) => s.remove());
 }
 
-// --- DOODLING CANVAS ---
-const canvas = document.getElementById('doodle-canvas');
-const ctx = canvas.getContext('2d');
-const toggleDrawBtn = document.getElementById('toggle-draw-btn');
-let isDrawingMode = false;
-let isDrawing = false;
-
-function resizeCanvas() {
-  const snapshot = canvas.width && canvas.height ? canvas.toDataURL() : null;
-  canvas.width = paper.clientWidth;
-  canvas.height = paper.clientHeight;
-  if (snapshot && snapshot !== 'data:,') {
-    const img = new Image();
-    img.onload = () => ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-    img.src = snapshot;
-  }
-}
-
-toggleDrawBtn.addEventListener('click', () => {
-  isDrawingMode = !isDrawingMode;
-  canvas.classList.toggle('drawing-active', isDrawingMode);
-  toggleDrawBtn.textContent = isDrawingMode ? '✏️ Doodle: ON' : '✏️ Doodle: OFF';
-  toggleDrawBtn.classList.toggle('active-tool', isDrawingMode);
-});
-
-function getCanvasPoint(clientX, clientY) {
-  const rect = canvas.getBoundingClientRect();
-  return {
-    x: ((clientX - rect.left) / rect.width) * canvas.width,
-    y: ((clientY - rect.top) / rect.height) * canvas.height
-  };
-}
-
-canvas.addEventListener('mousedown', (e) => {
-  if (!isDrawingMode) return;
-  isDrawing = true;
-  const pt = getCanvasPoint(e.clientX, e.clientY);
-  ctx.beginPath();
-  ctx.moveTo(pt.x, pt.y);
-});
-
-canvas.addEventListener('mousemove', (e) => {
-  if (!isDrawingMode || !isDrawing) return;
-  const pt = getCanvasPoint(e.clientX, e.clientY);
-  ctx.strokeStyle = document.getElementById('pen-color').value;
-  ctx.lineWidth = 3;
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
-  ctx.lineTo(pt.x, pt.y);
-  ctx.stroke();
-});
-
-window.addEventListener('mouseup', () => {
-  isDrawing = false;
-});
-
-function clearCanvas() {
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-}
-
-document.getElementById('clear-doodle-btn').addEventListener('click', clearCanvas);
-
 // --- SAVING & LOADING ---
 document.getElementById('save-btn').addEventListener('click', () => {
   const stickersHTML = Array.from(document.querySelectorAll('.placed-sticker'))
@@ -261,8 +196,7 @@ document.getElementById('save-btn').addEventListener('click', () => {
     title: entryTitle.value.trim() || 'Untitled Entry',
     date: new Date().toLocaleDateString(),
     content: editorContent.innerHTML,
-    stickers: stickersHTML,
-    doodle: canvas.toDataURL()
+    stickers: stickersHTML
   };
 
   currentJournalId = entryData.id;
@@ -292,17 +226,11 @@ function openJournal(id) {
   }
 
   switchView('editor');
-  clearCanvas();
-
-  if (j.doodle && j.doodle !== 'data:,') {
-    const img = new Image();
-    img.onload = () => ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-    img.src = j.doodle;
-  }
 }
 
 // Initialize Home
 renderHome();
+
 // --- EXPORT & IMPORT SAFETY NET ---
 document.getElementById('export-btn').addEventListener('click', () => {
   const backupPayload = {
@@ -346,7 +274,6 @@ document.getElementById('import-file').addEventListener('change', (e) => {
         return;
       }
 
-      // Merge by id so newer imports update matching entries without wiping existing ones
       const mergedMap = new Map(journals.map((item) => [item.id, item]));
       importedEntries.forEach((entry) => {
         if (entry && entry.id) {
@@ -365,71 +292,21 @@ document.getElementById('import-file').addEventListener('change', (e) => {
   reader.readAsText(file);
   e.target.value = '';
 });
-function deleteJournal(id) {
-  const target = journals.find((item) => item.id === id);
-  const label = target && target.title ? `"${target.title}"` : 'this journal page';
-
-  if (!confirm(`Delete ${label}? This cannot be undone.`)) return;
-
-  journals = journals.filter((item) => item.id !== id);
-  localStorage.setItem('cozyJournals', JSON.stringify(journals));
-
-  if (currentJournalId === id) {
-    currentJournalId = null;
-    switchView('home');
-  }
-  renderHome();
-}
-
-function renderHome() {
-  journalList.innerHTML = '';
-  journals.forEach((j) => {
-    const card = document.createElement('div');
-    card.className = 'journal-card';
-
-    const info = document.createElement('div');
-    const titleEl = document.createElement('h3');
-    titleEl.textContent = j.title || 'Untitled Page';
-
-    const dateEl = document.createElement('small');
-    dateEl.textContent = j.date || '';
-
-    info.appendChild(titleEl);
-    info.appendChild(dateEl);
-
-    const delBtn = document.createElement('button');
-    delBtn.className = 'card-delete-btn';
-    delBtn.title = 'Delete journal';
-    delBtn.textContent = '✕';
-    delBtn.addEventListener('click', (e) => {
-      e.stopPropagation(); // Prevents opening the journal when clicking ✕
-      deleteJournal(j.id);
-    });
-
-    card.appendChild(info);
-    card.appendChild(delBtn);
-    card.addEventListener('click', () => openJournal(j.id));
-    journalList.appendChild(card);
-  });
-}
-
 document.getElementById('delete-btn').addEventListener('click', () => {
-  if (!currentJournalId) return;
-  const exists = journals.some((item) => item.id === currentJournalId);
-  if (!exists) {
-    // Unsaved new page: just discard and go home
-    if (confirm('Discard this unsaved page?')) {
-      currentJournalId = null;
-      renderHome();
-      switchView('home');
-    }
+  if (!currentJournalId) {
+    switchView('home');
     return;
   }
-  deleteJournal(currentJournalId);
+
+  const target = journals.find((j) => j.id === currentJournalId);
+  const label = target && target.title ? `"${target.title}"` : 'this journal page';
+  const confirmed = confirm(`Are you sure you want to delete ${label}? This cannot be undone.`);
+  if (!confirmed) return;
+
+  journals = journals.filter((j) => j.id !== currentJournalId);
+  localStorage.setItem('cozyJournals', JSON.stringify(journals));
+  currentJournalId = null;
+
+  renderHome();
+  switchView('home');
 });
-function getPointerPosition(e) {
-  if (e.touches && e.touches.length > 0) {
-    return { x: e.touches[0].clientX, y: e.touches[0].clientY };
-  }
-  return { x: e.clientX, y: e.clientY };
-}

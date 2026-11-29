@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>My Journal</title>
-  <!-- Cute Vintage & Handwritten Google Fonts -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📔</text></svg>">
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Lora:ital,wght@0,400;0,600;1,400&family=Patrick+Hand&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
@@ -14,7 +14,7 @@
   <div id="home-view" class="view active">
     <header class="vintage-header">
       <h1>My Journal</h1>
-      <p>"We must trive with life and heart that that, day by day, our deeds may be better."</p>
+      <p>"We must strive with life and heart that, day by day, our deeds may be better."</p>
       <button id="new-journal-btn" class="cute-btn primary">+ New page</button>
     </header>
     
@@ -25,7 +25,6 @@
 
   <!-- EDITOR VIEW -->
   <div id="editor-view" class="view">
-    <!-- Top Customization Toolbar -->
     <div class="toolbar">
       <button id="back-btn" class="cute-btn">← Home</button>
       
@@ -35,10 +34,10 @@
         <button onclick="formatText('underline')" title="Underline"><u>U</u></button>
         <button onclick="highlightText()" class="highlight-btn" title="Pastel Highlight">🖍️ Highlight</button>
         <button id="export-btn" class="cute-btn">☁️ Export Backup</button>
-<label class="cute-btn">
-  📥 Import Backup
-  <input type="file" id="import-file" accept=".json,application/json" hidden>
-</label>
+        <label class="cute-btn">
+          📥 Import Backup
+          <input type="file" id="import-file" accept=".json,application/json" hidden>
+        </label>
       </div>
 
       <div class="tool-group">
@@ -55,11 +54,12 @@
           <option value="6">Title</option>
         </select>
       </div>
+
       <button id="save-btn" class="cute-btn primary">💾 Save Page</button>
+      <button id="delete-btn" class="cute-btn danger">🗑️ Delete</button>
     </div>
 
     <div class="workspace">
-      <!-- Left Sidebar: Stickers -->
       <aside class="sticker-sidebar">
         <h3>Stickers</h3>
         <p class="hint">Click to add, drag to move!</p>
@@ -82,12 +82,12 @@
         </label>
       </aside>
 
-      <!-- Center: The Vintage Pixel Paper Page -->
       <div class="page-wrapper">
         <div class="journal-paper" id="journal-paper">
           <input type="text" id="entry-title" placeholder="Title" />
           <div id="editor-content" contenteditable="true">
             Start writing your thoughts here...
+          </div>
         </div>
       </div>
     </div>
@@ -95,7 +95,4 @@
 
   <script src="script.js"></script>
 </body>
-<button id="save-btn" class="cute-btn primary">💾 Save Page</button>
-<button id="delete-btn" class="cute-btn danger">🗑️ Delete</button>
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
 </html>

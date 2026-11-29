@@ -39,7 +39,6 @@ function renderHome() {
 document.getElementById('new-journal-btn').addEventListener('click', () => {
   currentJournalId = Date.now();
   entryTitle.value = '';
-  editorContent.innerHTML = 'Write your heart out...';
   clearStickers();
   switchView('editor');
 });
